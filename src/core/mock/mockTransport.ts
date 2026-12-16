@@ -1,7 +1,8 @@
 /**
- * DEVELOPMENT-ONLY in-memory implementation of the auth endpoints.
+ * In-memory implementation of the auth endpoints for development and demo builds.
  *
- * Enabled only when `__DEV__ && EXPO_PUBLIC_USE_MOCK_API=true`. It exists so
+ * Enabled only when EXPO_PUBLIC_USE_MOCK_API=true AND (`__DEV__` or
+ * EXPO_PUBLIC_APP_VARIANT=preview). Production builds never load it. It exists so
  * designers and QA can walk the auth screens before the ASP.NET API is
  * deployed. It plugs in at the transport layer, so the real API client,
  * refresh logic and error normalisation are still exercised.
