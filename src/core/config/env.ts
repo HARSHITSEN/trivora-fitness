@@ -6,6 +6,8 @@
 
 const rawApiUrl = process.env.EXPO_PUBLIC_API_URL ?? '';
 const rawMock = process.env.EXPO_PUBLIC_USE_MOCK_API ?? 'false';
+/** 'production' (default) or 'preview'. Preview builds are internal demo APKs. */
+const rawVariant = process.env.EXPO_PUBLIC_APP_VARIANT === 'preview' ? 'preview' : 'production';
 
 function normaliseBaseUrl(url: string): string {
   return url.replace(/\/+$/, '');
@@ -15,9 +17,10 @@ export type AppEnv = {
   apiBaseUrl: string;
   apiVersion: string;
   requestTimeoutMs: number;
+  variant: 'production' | 'preview';
   /**
-   * Development-only in-memory API. Forced off in release builds so a
-   * misconfigured production build can never authenticate against mocks.
+   * In-memory demo API. Only possible in development or in an explicitly
+   * labelled internal preview build; production builds can never use it.
    */
   useMockApi: boolean;
   isDev: boolean;
@@ -27,7 +30,8 @@ export const env: AppEnv = {
   apiBaseUrl: normaliseBaseUrl(rawApiUrl),
   apiVersion: process.env.EXPO_PUBLIC_API_VERSION ?? 'v1',
   requestTimeoutMs: 15_000,
-  useMockApi: __DEV__ && rawMock === 'true',
+  variant: rawVariant,
+  useMockApi: rawMock === 'true' && (__DEV__ || rawVariant === 'preview'),
   isDev: __DEV__,
 };
 
