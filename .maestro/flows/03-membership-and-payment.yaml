@@ -1,0 +1,17 @@
+appId: com.trivora.fitness
+name: Renew membership and pay the invoice
+---
+- runFlow: ../subflows/sign-in-and-join.yaml
+- tapOn: "My plan"
+- tapOn:
+    id: "membership-renew"
+- tapOn: "Monthly.*"
+- tapOn:
+    id: "renew-confirm"
+- tapOn:
+    id: "renew-view-invoice"
+- assertVisible: "DUE"
+- tapOn:
+    id: "invoice-pay"
+- assertVisible: "Payment recorded"
+- assertVisible: "PAID"

@@ -1,0 +1,15 @@
+appId: com.trivora.fitness
+name: Book and cancel a trainer session
+---
+- runFlow: ../subflows/sign-in-and-join.yaml
+- tapOn: "Profile"
+- tapOn:
+    id: "profile-trainers"
+- tapOn: "Kabir Shah.*"
+- scrollUntilVisible:
+    element: "6:00 PM"
+- tapOn: "6:00 PM"
+- tapOn:
+    id: "book-session"
+- assertVisible: "Session booked"
+- assertVisible: "Upcoming"

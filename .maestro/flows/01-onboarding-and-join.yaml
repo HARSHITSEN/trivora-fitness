@@ -1,0 +1,7 @@
+appId: com.trivora.fitness
+name: Sign in and join a gym
+---
+- runFlow: ../subflows/sign-in-and-join.yaml
+- assertVisible: "Today’s workout"
+- assertVisible:
+    id: "home-notifications"

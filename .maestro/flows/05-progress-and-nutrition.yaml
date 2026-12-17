@@ -1,0 +1,28 @@
+appId: com.trivora.fitness
+name: Add a measurement and log a meal
+---
+- runFlow: ../subflows/sign-in-and-join.yaml
+- tapOn: "Progress"
+- tapOn:
+    id: "progress-add"
+- tapOn:
+    id: "measurement-weight"
+- inputText: "79.2"
+- hideKeyboard
+- tapOn:
+    id: "measurement-submit"
+- assertVisible: "Measurement saved"
+- tapOn: "Home"
+- tapOn: "Nutrition"
+- tapOn:
+    id: "nutrition-add"
+- tapOn:
+    id: "meal-name"
+- inputText: "Paneer wrap"
+- tapOn:
+    id: "meal-calories"
+- inputText: "520"
+- hideKeyboard
+- tapOn:
+    id: "meal-submit"
+- assertVisible: "Meal logged"

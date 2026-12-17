@@ -40,7 +40,7 @@ export function BarChart({ data, height = 140, highlightIndex, accessibilityLabe
   const shown = active ?? highlightIndex ?? null;
 
   return (
-    <View onLayout={onLayout} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={{ height }}>
+    <View onLayout={onLayout} accessibilityLabel={accessibilityLabel} style={{ height }}>
       {width > 0 ? (
         <>
           <Svg width={width} height={height} pointerEvents="none">
@@ -55,7 +55,7 @@ export function BarChart({ data, height = 140, highlightIndex, accessibilityLabe
             <View
               key={d.key}
               accessible
-              accessibilityRole="button"
+              accessibilityRole="image"
               accessibilityLabel={d.a11yLabel}
               onTouchStart={() => setActive(i)}
               onTouchEnd={() => setActive(null)}

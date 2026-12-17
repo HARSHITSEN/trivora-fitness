@@ -1,10 +1,10 @@
-import { View } from 'react-native';
+import { View } from "react-native";
 
-import { fontFamily, touchTarget, useTheme } from '@/core/theme';
-import { haptics } from '@/services/haptics';
+import { fontFamily, touchTarget, useTheme } from "@/core/theme";
+import { haptics } from "@/services/haptics";
 
-import { PressableScale } from './PressableScale';
-import { Text } from './Text';
+import { PressableScale } from "./PressableScale";
+import { Text } from "./Text";
 
 export type SegmentOption<T extends string> = { value: T; label: string };
 
@@ -15,20 +15,34 @@ export type SegmentedControlProps<T extends string> = {
   accessibilityLabel: string;
 };
 
-export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  accessibilityLabel,
+}: SegmentedControlProps<T>) {
   const { colors, radii, spacing } = useTheme();
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={{ flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.md, padding: spacing.xxs, borderWidth: 1, borderColor: colors.border }}>
+      style={{
+        flexDirection: "row",
+        backgroundColor: colors.surface,
+        borderRadius: radii.md,
+        padding: spacing.xxs,
+        borderWidth: 1,
+        borderColor: colors.border,
+      }}
+    >
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <PressableScale
             key={option.value}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            aria-checked={selected}
+            accessibilityState={{ checked: selected, selected }}
             accessibilityLabel={option.label}
             pressedScale={0.98}
             onPress={() => {
@@ -41,11 +55,18 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
               flex: 1,
               minHeight: touchTarget - 8,
               borderRadius: radii.sm,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: selected ? colors.elevated : 'transparent',
-            }}>
-            <Text variant="caption" tone={selected ? 'default' : 'muted'} style={{ fontFamily: selected ? fontFamily.bold : fontFamily.medium }}>
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: selected ? colors.elevated : "transparent",
+            }}
+          >
+            <Text
+              variant="caption"
+              tone={selected ? "default" : "muted"}
+              style={{
+                fontFamily: selected ? fontFamily.bold : fontFamily.medium,
+              }}
+            >
               {option.label}
             </Text>
           </PressableScale>
