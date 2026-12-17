@@ -22,6 +22,23 @@ type AuthState = {
   signOut: () => Promise<void>;
 };
 
+const signedOutListeners = new Set<() => void>();
+function notifySignedOut() {
+  signedOutListeners.forEach((fn) => {
+    try {
+      fn();
+    } catch {
+      // A cleanup failure must never block sign-out.
+    }
+  });
+}
+
+/** Feature stores register here to wipe per-member local data on sign-out. */
+export function onSignedOut(fn: () => void) {
+  signedOutListeners.add(fn);
+  return () => signedOutListeners.delete(fn);
+}
+
 export const useAuthStore = create<AuthState>()((set, get) => ({
   status: 'bootstrapping',
   user: null,
@@ -67,6 +84,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
     await sessionStore.clear();
     queryClient.clear();
+    notifySignedOut();
     set({ status: 'signedOut', user: null });
   },
 }));
@@ -74,5 +92,6 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 onSessionExpired(() => {
   void sessionStore.clear();
   queryClient.clear();
+  notifySignedOut();
   useAuthStore.setState({ status: 'signedOut', user: null });
 });

@@ -10,7 +10,8 @@
 import type { Transport, TransportRequest, TransportResponse } from '@/core/api/types';
 
 import { json, mockId, problem } from './http';
-import { handleMemberRoute } from './memberRoutes';
+import { handleLibraryRoute } from './fitnessRoutes';
+import { getMemberState, handleMemberRoute } from './memberRoutes';
 
 export const MOCK_OTP_CODE = '246810';
 export const MOCK_DEMO_ACCOUNT = { email: 'demo@trivora.fit', password: 'Trivora@2026' };
@@ -284,6 +285,12 @@ function handle(req: TransportRequest): TransportResponse {
     default: {
       const member = handleMemberRoute(route, req, body, currentUser(req));
       if (member) return member;
+      if (route.startsWith('GET /exercises')) {
+        const me = currentUser(req);
+        if (!me) return problem(401, 'Unauthorized');
+        const library = handleLibraryRoute(route, new URLSearchParams(req.url.split('?')[1] ?? ''), getMemberState(me));
+        if (library) return library;
+      }
       const detail = /^GET \/gyms\/([^/]+)$/.exec(route);
       if (detail) {
         if (!currentUser(req)) return problem(401, 'Unauthorized');
