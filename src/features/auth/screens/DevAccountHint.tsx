@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { env } from '@/core/config/env';
+import { loadMockModule } from '@/core/config/mockModule';
 import { useTheme } from '@/core/theme';
 
 /**
@@ -12,9 +13,9 @@ import { useTheme } from '@/core/theme';
 export function DevAccountHint({ otp = false }: { otp?: boolean }) {
   const { colors, spacing, radii } = useTheme();
   const source = env.isDev ? 'Development mock API' : 'Preview build with demo data';
-  if (!env.useMockApi) return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { MOCK_DEMO_ACCOUNT, MOCK_OTP_CODE } = require('@/core/mock/mockTransport') as typeof import('@/core/mock/mockTransport');
+  const mock = env.useMockApi ? loadMockModule() : null;
+  if (!mock) return null;
+  const { MOCK_DEMO_ACCOUNT, MOCK_OTP_CODE } = mock;
   return (
     <View
       style={{

@@ -11,7 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo } from 'react';
 
 import { BrandSplash } from '@/components/brand/BrandSplash';
-import { ErrorState, ToastHost } from '@/components/feedback';
+import { ErrorState, OfflineBanner, ToastHost } from '@/components/feedback';
 import { AppProviders } from '@/components/layouts/AppProviders';
 import { Screen } from '@/components/layouts/Screen';
 import { selectNeedsGymSetup, useAuthStore } from '@/core/auth';
@@ -98,6 +98,7 @@ export default function RootLayout() {
       ) : (
         <RootNavigator />
       )}
+      <OfflineBanner />
       <ToastHost />
       <BrandSplash ready={ready} />
     </AppProviders>

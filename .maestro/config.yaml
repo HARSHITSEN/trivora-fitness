@@ -1,0 +1,5 @@
+# Maestro end-to-end flows for the Trivora member app.
+# Run against a preview build (demo data): EXPO_PUBLIC_APP_VARIANT=preview EXPO_PUBLIC_USE_MOCK_API=true
+#   maestro test .maestro/
+flows:
+  - "flows/*.yaml"

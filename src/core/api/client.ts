@@ -1,4 +1,5 @@
 import { env } from '@/core/config/env';
+import { loadMockModule } from '@/core/config/mockModule';
 import { AppError } from '@/core/errors';
 import { isAccessTokenExpiring, type Session, sessionStore } from '@/core/auth/session';
 
@@ -176,13 +177,9 @@ export function onSessionExpired(handler: () => void) {
 }
 
 function resolveTransport(): Transport {
-  if (env.useMockApi) {
-    // Loaded lazily so mock code is never evaluated unless explicitly enabled.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { mockTransport } = require('@/core/mock/mockTransport') as typeof import('@/core/mock/mockTransport');
-    return mockTransport;
-  }
-  return fetchTransport;
+  // Mock code is stripped from production bundles; see loadMockModule.
+  const mock = env.useMockApi ? loadMockModule() : null;
+  return mock ? mock.mockTransport : fetchTransport;
 }
 
 export const apiClient = createApiClient({

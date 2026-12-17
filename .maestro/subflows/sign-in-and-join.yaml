@@ -1,0 +1,32 @@
+appId: com.trivora.fitness
+---
+# Signs in with the demo account and joins Ironhouse via invitation code.
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "welcome-sign-in"
+- tapOn:
+    id: "login-email"
+- inputText: "demo@trivora.fit"
+- tapOn:
+    id: "login-password"
+- inputText: "Trivora@2026"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "gym-invite-code"
+    timeout: 15000
+- tapOn:
+    id: "gym-invite-code"
+- inputText: "IRONHOUSE"
+- tapOn:
+    id: "gym-invite-submit"
+- tapOn: "Indiranagar.*"
+- tapOn:
+    id: "gym-join-submit"
+- extendedWaitUntil:
+    visible:
+      id: "home-start-workout"
+    timeout: 15000

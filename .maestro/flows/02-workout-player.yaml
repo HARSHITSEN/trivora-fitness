@@ -1,0 +1,35 @@
+appId: com.trivora.fitness
+name: Log a workout, leave mid-way, resume and finish
+---
+- runFlow: ../subflows/sign-in-and-join.yaml
+- tapOn:
+    id: "home-start-workout"
+- tapOn:
+    id: "workout-start"
+- tapOn:
+    id: "set-0-done"
+- assertVisible: "Rest"
+- tapOn:
+    id: "rest-skip"
+# Leave the workout: progress must survive.
+- tapOn:
+    id: "workout-close"
+- tapOn: "Save and exit"
+- tapOn: "Workout"
+- assertVisible: "Workout in progress"
+- tapOn:
+    id: "resume-workout"
+- assertVisible: ".*1/.* sets"
+- repeat:
+    while:
+      visible:
+        id: "workout-next"
+    commands:
+      - tapOn:
+          id: "workout-next"
+- tapOn:
+    id: "workout-finish"
+- tapOn: "Finish workout"
+- assertVisible: "Workout complete"
+- tapOn:
+    id: "workout-summary-done"
