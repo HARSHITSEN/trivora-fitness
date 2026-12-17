@@ -113,3 +113,29 @@ describe('mock fitness (contract smoke test)', () => {
     expect(overview.weeklyWorkouts).toHaveLength(8);
   });
 });
+
+describe('mock business (contract smoke test)', () => {
+  it('books a free slot once and refuses the same slot again', async () => {
+    const date = new Date(Date.now() + 3 * 86_400_000);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const slots = await client.get<{ startsAt: string; available: boolean }[]>(`/trainers/tr_kabir/availability?date=${key}`);
+    const free = slots.find((s) => s.available);
+    expect(free).toBeDefined();
+    const apt = await client.post<{ id: string; cancellable: boolean }>('/members/me/appointments', { trainerId: 'tr_kabir', startsAt: free!.startsAt, note: '' });
+    expect(apt.cancellable).toBe(true);
+    await expect(client.post('/members/me/appointments', { trainerId: 'tr_kabir', startsAt: free!.startsAt, note: '' })).rejects.toMatchObject({ kind: 'conflict' });
+    await expect(client.post(`/members/me/appointments/${apt.id}/cancel`)).resolves.toMatchObject({ status: 'cancelled' });
+  });
+
+  it('pays a due invoice once', async () => {
+    const renewal = await client.post<{ invoiceId: string }>('/members/me/membership/renewals', { planId: 'plan_monthly' });
+    await expect(client.post(`/members/me/invoices/${renewal.invoiceId}/payment-sessions`, { returnUrl: 'trivora://payments/return' })).resolves.toMatchObject({ status: 'paid' });
+    await expect(client.get(`/members/me/invoices/${renewal.invoiceId}`)).resolves.toMatchObject({ status: 'paid' });
+    await expect(client.post(`/members/me/invoices/${renewal.invoiceId}/payment-sessions`, { returnUrl: 'x' })).rejects.toMatchObject({ kind: 'conflict' });
+  });
+
+  it('marks notifications read', async () => {
+    const res = await client.post<{ unread: number }>('/members/me/notifications/read', {});
+    expect(res.unread).toBe(0);
+  });
+});

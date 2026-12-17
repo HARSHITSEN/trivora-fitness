@@ -6,7 +6,7 @@
 | 2 Authentication | Gym selection: invitation code, QR scan, gym search, branch choice, join confirmation, pending-approval state | ✅ Done |
 | 3 Core | Home dashboard, membership (renew, freeze, history), digital QR pass, QR check-in, attendance stats | ✅ Done |
 | 4 Fitness | Workouts tab and plan, workout player (rest timer, saved progress, idempotent upload), exercise library, nutrition log, progress charts and measurements | ✅ Done |
-| 5 Business | Trainers, appointments, payments, notifications, support | |
+| 5 Business | Trainers and booking, sessions with cancellation window, invoices and hosted-checkout payments, notification inbox with bell badge, help & support with tickets | ✅ Done |
 | 6 Production | Maestro E2E, performance, security review, accessibility audit, store builds | |
 
 ## Known issues / open items after Phase 1

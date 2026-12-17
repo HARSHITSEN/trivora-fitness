@@ -20,7 +20,7 @@ import { useActiveDraft, useWorkoutDraftStore } from '../draftStore';
 import { formatClock } from '../format';
 import { useCompleteWorkout } from '../hooks';
 import type { WorkoutSession } from '../types';
-import { useNow } from '../useNow';
+import { useNow } from '@/hooks/useNow';
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/workout'));
 
