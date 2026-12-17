@@ -15,6 +15,10 @@ type AuthState = {
   user: AuthUser | null;
   bootstrap: () => Promise<void>;
   completeSignIn: (result: AuthResult) => Promise<void>;
+  /** Replace the profile with a fresh copy returned by the server. */
+  setUser: (user: AuthUser) => void;
+  /** Re-fetch the profile, e.g. to see whether a join request was approved. */
+  refreshUser: () => Promise<AuthUser>;
   signOut: () => Promise<void>;
 };
 
@@ -45,6 +49,14 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   completeSignIn: async ({ session, user }) => {
     await sessionStore.save(session);
     set({ status: 'signedIn', user });
+  },
+
+  setUser: (user) => set({ user }),
+
+  refreshUser: async () => {
+    const user = await authApi.me();
+    set({ user });
+    return user;
   },
 
   signOut: async () => {

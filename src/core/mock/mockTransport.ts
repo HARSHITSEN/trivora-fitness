@@ -20,7 +20,48 @@ type MockUser = {
   phoneNumber: string;
   password: string;
   verified: boolean;
+  gyms: { gymId: string; gymName: string; branchId: string; branchName: string }[];
+  pending: { gymId: string; gymName: string; branchId: string; branchName: string; requestedAt: string } | null;
 };
+
+export const MOCK_INVITATION_CODES = ['IRONHOUSE', 'PULSE-ANDHERI'] as const;
+
+const gyms = [
+  {
+    id: 'gym_ironhouse',
+    name: 'Ironhouse Strength Club',
+    city: 'Bengaluru',
+    tagline: 'Strength training, coached properly.',
+    amenities: ['Free weights', 'Olympic lifting', 'Personal training', 'Showers', 'Parking'],
+    branches: [
+      { id: 'br_indiranagar', name: 'Indiranagar', address: '100 Feet Rd, HAL 2nd Stage', city: 'Bengaluru', openingHours: '5:30 AM – 11:00 PM' },
+      { id: 'br_koramangala', name: 'Koramangala', address: '80 Feet Rd, 4th Block', city: 'Bengaluru', openingHours: '6:00 AM – 10:30 PM' },
+    ],
+  },
+  {
+    id: 'gym_pulse',
+    name: 'Pulse Fitness',
+    city: 'Mumbai',
+    tagline: 'Train together. Go further.',
+    amenities: ['Group classes', 'Cardio zone', 'Steam room', 'Nutrition coaching'],
+    branches: [
+      { id: 'br_andheri', name: 'Andheri West', address: 'Lokhandwala Complex Rd', city: 'Mumbai', openingHours: '6:00 AM – 10:00 PM' },
+      { id: 'br_bandra', name: 'Bandra', address: 'Linking Rd, Bandra West', city: 'Mumbai', openingHours: '6:00 AM – 11:00 PM' },
+      { id: 'br_powai', name: 'Powai', address: 'Hiranandani Gardens', city: 'Mumbai', openingHours: '5:00 AM – 10:00 PM' },
+    ],
+  },
+];
+
+const invitations: Record<string, { gymId: string; branchId: string | null }> = {
+  IRONHOUSE: { gymId: 'gym_ironhouse', branchId: null },
+  'PULSE-ANDHERI': { gymId: 'gym_pulse', branchId: 'br_andheri' },
+};
+
+const PENDING_APPROVAL_MS = 20_000;
+
+function gymDetail(g: (typeof gyms)[number]) {
+  return { ...g, branchCount: g.branches.length, logoUrl: null };
+}
 
 const users = new Map<string, MockUser>([
   [
@@ -33,6 +74,8 @@ const users = new Map<string, MockUser>([
       phoneNumber: '+919876543210',
       password: MOCK_DEMO_ACCOUNT.password,
       verified: true,
+      gyms: [],
+      pending: null,
     },
   ],
 ]);
@@ -59,6 +102,12 @@ function maskPhone(phone: string) {
 }
 
 function publicUser(u: MockUser) {
+  // Simulate the gym approving a request a little while after it was made.
+  if (u.pending && Date.now() - Date.parse(u.pending.requestedAt) > PENDING_APPROVAL_MS) {
+    const { requestedAt: _requestedAt, ...membership } = u.pending;
+    u.gyms = [membership];
+    u.pending = null;
+  }
   return {
     id: u.id,
     firstName: u.firstName,
@@ -67,9 +116,18 @@ function publicUser(u: MockUser) {
     phoneNumber: u.phoneNumber,
     avatarUrl: null,
     isPhoneVerified: u.verified,
-    gyms: [],
-    activeGymId: null,
+    gyms: u.gyms,
+    activeGymId: u.gyms[0]?.gymId ?? null,
+    pendingJoinRequest: u.pending
+      ? { gymId: u.pending.gymId, gymName: u.pending.gymName, branchName: u.pending.branchName, requestedAt: u.pending.requestedAt }
+      : null,
   };
+}
+
+function currentUser(req: TransportRequest): MockUser | null {
+  const token = req.headers.Authorization?.replace('Bearer ', '') ?? '';
+  const email = accessTokens.get(token);
+  return email ? (users.get(email) ?? null) : null;
 }
 
 function issueSession(email: string) {
@@ -134,6 +192,8 @@ function handle(req: TransportRequest): TransportResponse {
         phoneNumber: str('phoneNumber'),
         password: String(body.password),
         verified: false,
+        gyms: [],
+        pending: null,
       };
       users.set(email, user);
       return json(201, challenge(email, 'registration', user.phoneNumber));
@@ -184,13 +244,59 @@ function handle(req: TransportRequest): TransportResponse {
       return json(204);
     }
     case 'GET /auth/me': {
-      const token = req.headers.Authorization?.replace('Bearer ', '') ?? '';
-      const email = accessTokens.get(token);
-      if (!email) return problem(401, 'Unauthorized');
-      return json(200, publicUser(users.get(email)!));
+      const me = currentUser(req);
+      if (!me) return problem(401, 'Unauthorized');
+      return json(200, publicUser(me));
     }
-    default:
+    case 'POST /gyms/invitations/resolve': {
+      if (!currentUser(req)) return problem(401, 'Unauthorized');
+      const code = str('code').toUpperCase();
+      const inv = invitations[code];
+      if (!inv) {
+        return problem(404, "We couldn't find that invitation code. Check it with your gym.", 'gyms.invitation_not_found', {
+          Code: ["We couldn't find that invitation code. Check it with your gym."],
+        });
+      }
+      const gym = gyms.find((g) => g.id === inv.gymId)!;
+      return json(200, { code, gym: gymDetail(gym), branchId: inv.branchId });
+    }
+    case 'GET /gyms': {
+      if (!currentUser(req)) return problem(401, 'Unauthorized');
+      const q = decodeURIComponent(/[?&]q=([^&]*)/.exec(req.url)?.[1] ?? '').toLowerCase();
+      const results = gyms
+        .filter((g) => g.name.toLowerCase().includes(q) || g.city.toLowerCase().includes(q) || g.branches.some((b) => b.name.toLowerCase().includes(q)))
+        .map((g) => ({ id: g.id, name: g.name, city: g.city, branchCount: g.branches.length, logoUrl: null }));
+      return json(200, results);
+    }
+    case 'POST /members/me/gym-memberships': {
+      const me = currentUser(req);
+      if (!me) return problem(401, 'Unauthorized');
+      const gym = gyms.find((g) => g.id === str('gymId'));
+      const branch = gym?.branches.find((b) => b.id === str('branchId'));
+      if (!gym || !branch) return problem(404, 'That gym or branch is no longer available.', 'gyms.not_found');
+      const code = str('invitationCode').toUpperCase();
+      const membership = { gymId: gym.id, gymName: gym.name, branchId: branch.id, branchName: branch.name };
+      if (code) {
+        const inv = invitations[code];
+        if (!inv || inv.gymId !== gym.id || (inv.branchId && inv.branchId !== branch.id)) {
+          return problem(403, 'This invitation is not valid for the selected gym or branch.', 'gyms.invitation_mismatch');
+        }
+        me.gyms = [membership];
+        me.pending = null;
+        return json(201, { status: 'active', user: publicUser(me) });
+      }
+      me.pending = { ...membership, requestedAt: new Date().toISOString() };
+      return json(202, { status: 'pendingApproval', user: publicUser(me) });
+    }
+    default: {
+      const detail = /^GET \/gyms\/([^/]+)$/.exec(route);
+      if (detail) {
+        if (!currentUser(req)) return problem(401, 'Unauthorized');
+        const gym = gyms.find((g) => g.id === decodeURIComponent(detail[1]));
+        return gym ? json(200, gymDetail(gym)) : problem(404, 'Gym not found.');
+      }
       return problem(404, `Mock route not implemented: ${route}`);
+    }
   }
 }
 

@@ -14,7 +14,7 @@ import { BrandSplash } from '@/components/brand/BrandSplash';
 import { ErrorState, ToastHost } from '@/components/feedback';
 import { AppProviders } from '@/components/layouts/AppProviders';
 import { Screen } from '@/components/layouts/Screen';
-import { useAuthStore } from '@/core/auth';
+import { selectNeedsGymSetup, useAuthStore } from '@/core/auth';
 import { assertSecureConfig } from '@/core/config/env';
 import { logger } from '@/core/errors';
 import { usePreferencesStore } from '@/store/preferencesStore';
@@ -24,12 +24,17 @@ SplashScreen.setOptions({ duration: 250, fade: true });
 
 function RootNavigator() {
   const status = useAuthStore((s) => s.status);
+  const needsGymSetup = useAuthStore(selectNeedsGymSetup);
   const signedIn = status === 'signedIn';
+  const inApp = signedIn && !needsGymSetup;
 
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'fade_from_bottom', gestureEnabled: true }}>
-      <Stack.Protected guard={signedIn} redirectTo="(onboarding)">
+      <Stack.Protected guard={inApp} redirectTo={signedIn ? 'gym-setup' : '(onboarding)'}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && needsGymSetup} redirectTo={signedIn ? '(tabs)' : '(onboarding)'}>
+        <Stack.Screen name="gym-setup" options={{ animation: 'fade' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="(tabs)">
         <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />

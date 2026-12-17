@@ -22,6 +22,15 @@ export type AuthUser = {
   isPhoneVerified: boolean;
   gyms: MemberGym[];
   activeGymId?: string | null;
+  /** A join request made without an invitation, awaiting gym approval. */
+  pendingJoinRequest?: PendingJoinRequest | null;
+};
+
+export type PendingJoinRequest = {
+  gymId: string;
+  gymName: string;
+  branchName: string;
+  requestedAt: string;
 };
 
 export type AuthResult = {

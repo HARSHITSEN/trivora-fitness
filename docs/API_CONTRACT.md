@@ -34,3 +34,22 @@ type AuthUser = {
 - Refresh token reuse detection should revoke the whole token family.
 - Every tenant-scoped endpoint must derive gym/branch from the authenticated
   member's memberships, never from a client-supplied ID alone.
+
+## Gyms (Phase 2)
+
+| Method | Path | Body / query | 2xx response |
+| --- | --- | --- | --- |
+| POST | `/gyms/invitations/resolve` | `{ code }` | `{ code, gym: GymDetail, branchId?: string \| null }` (404 with `errors.Code` if unknown) |
+| GET | `/gyms?q=` | `q` ≥ 2 chars | `GymSummary[]` — only gyms that accept public join requests |
+| GET | `/gyms/{gymId}` | — | `GymDetail` |
+| POST | `/members/me/gym-memberships` | `{ gymId, branchId, invitationCode? }` | `201 { status: "active", user }` with a valid invitation, `202 { status: "pendingApproval", user }` without |
+
+```ts
+type GymSummary = { id: string; name: string; city: string; branchCount: number; logoUrl?: string | null };
+type GymDetail = GymSummary & { tagline?: string | null; amenities: string[]; branches: Branch[] };
+type Branch = { id: string; name: string; address: string; city: string; openingHours: string };
+// AuthUser gains: pendingJoinRequest?: { gymId, gymName, branchName, requestedAt } | null
+```
+
+- The server must check that an invitation matches the gym (and branch, when the invitation is branch-bound); return `403` otherwise.
+- QR codes encode `trivora://join?code=CODE` or `https://<host>/join/CODE`. The app extracts the code and always resolves it via the API.

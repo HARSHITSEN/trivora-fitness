@@ -16,21 +16,26 @@ export type AuthLayoutProps = PropsWithChildren<{
   footer?: ReactNode;
   showBack?: boolean;
   onBack?: () => void;
+  /** Optional trailing control in the top bar (e.g. Sign out). */
+  headerRight?: ReactNode;
 }>;
 
 /** Shared editorial layout for every authentication step. */
-export function AuthLayout({ eyebrow, title, subtitle, footer, showBack = true, onBack, children }: AuthLayoutProps) {
+export function AuthLayout({ eyebrow, title, subtitle, footer, showBack = true, onBack, headerRight, children }: AuthLayoutProps) {
   const { spacing } = useTheme();
   return (
     <Screen keyboardAware contentStyle={{ paddingBottom: spacing.xl }}>
-      <View style={{ minHeight: 56, justifyContent: 'center', marginTop: spacing.xs }}>
+      <View style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs }}>
         {showBack ? (
           <IconButton
             icon={ArrowLeft}
             accessibilityLabel="Go back"
             onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/welcome'))}
           />
-        ) : null}
+        ) : (
+          <View />
+        )}
+        {headerRight}
       </View>
       <View style={{ marginTop: spacing.lg, gap: spacing.xs }}>
         {eyebrow ? (

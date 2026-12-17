@@ -11,4 +11,10 @@ export const endpoints = {
     logout: '/auth/logout',
     me: '/auth/me',
   },
+  gyms: {
+    resolveInvitation: '/gyms/invitations/resolve',
+    search: '/gyms',
+    detail: (gymId: string) => `/gyms/${encodeURIComponent(gymId)}`,
+    join: '/members/me/gym-memberships',
+  },
 } as const;
