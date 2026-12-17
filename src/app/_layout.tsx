@@ -32,6 +32,8 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false, animation: 'fade_from_bottom', gestureEnabled: true }}>
       <Stack.Protected guard={inApp} redirectTo={signedIn ? 'gym-setup' : '(onboarding)'}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="membership" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="check-in-scan" options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && needsGymSetup} redirectTo={signedIn ? '(tabs)' : '(onboarding)'}>
         <Stack.Screen name="gym-setup" options={{ animation: 'fade' }} />

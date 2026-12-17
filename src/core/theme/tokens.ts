@@ -38,6 +38,8 @@ export const palette = {
   red600: '#DC2626',
 
   black: '#000000',
+  chalkTrack: 'rgba(246, 248, 243, 0.12)',
+  limeHairline: 'rgba(183, 243, 107, 0.14)',
   transparent: 'transparent',
 } as const;
 

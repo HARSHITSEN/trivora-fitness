@@ -53,3 +53,23 @@ type Branch = { id: string; name: string; address: string; city: string; opening
 
 - The server must check that an invitation matches the gym (and branch, when the invitation is branch-bound); return `403` otherwise.
 - QR codes encode `trivora://join?code=CODE` or `https://<host>/join/CODE`. The app extracts the code and always resolves it via the API.
+
+## Dashboard, membership and attendance (Phase 3)
+
+All routes are scoped to the authenticated member; the server derives the gym from their membership.
+
+| Method | Path | Body / query | 2xx response |
+| --- | --- | --- | --- |
+| GET | `/members/me/dashboard` | — | `Dashboard` (membership, todayWorkout, activity, upcomingSession, achievements, announcements, unreadNotifications) |
+| GET | `/members/me/membership` | — | `{ current, history, freezeRequests, freezePolicy }` |
+| GET | `/members/me/membership/plans` | — | `MembershipPlan[]` (prices in minor units + ISO currency) |
+| POST | `/members/me/membership/renewals` | `{ planId }` | `201 { invoiceId, invoiceNumber, amountMinor, currency, status: "awaitingPayment" }`; `409` if an unpaid renewal exists |
+| POST | `/members/me/membership/freeze-requests` | `{ startDate, days, reason }` | `201 FreezeRequest`; `400` with field errors; `409` if one is pending |
+| GET | `/members/me/attendance/pass` | — | `MemberPass` — `token` is a short-lived (≈60s), server-signed value shown as a QR code |
+| GET | `/members/me/attendance?month=YYYY-MM` | — | `{ month, visits, stats }` |
+| POST | `/members/me/attendance/check-ins` | `{ gymCode }` | `201 { visit, message }`; `400` unknown code, `403` wrong branch / expired / frozen, `409` already checked in |
+
+Types live in `src/features/{dashboard,membership,attendance}/types.ts`.
+
+- **Check-in is never approved on the device.** The app only forwards the scanned gym code; the server checks the code, branch, membership status and duplicates. The member's own QR pass token must be validated by the gym's scanner against the API, and must expire quickly so screenshots can't be reused.
+- `activeCaloriesThisWeek` must be `null` unless it comes from a real source (tracker or logged data). The app never estimates it.
