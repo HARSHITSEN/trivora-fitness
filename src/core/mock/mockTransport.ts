@@ -10,6 +10,7 @@
 import type { Transport, TransportRequest, TransportResponse } from '@/core/api/types';
 
 import { json, mockId, problem } from './http';
+import { handleTrainerRoute } from './businessRoutes';
 import { handleLibraryRoute } from './fitnessRoutes';
 import { getMemberState, handleMemberRoute } from './memberRoutes';
 
@@ -290,6 +291,14 @@ function handle(req: TransportRequest): TransportResponse {
         if (!me) return problem(401, 'Unauthorized');
         const library = handleLibraryRoute(route, new URLSearchParams(req.url.split('?')[1] ?? ''), getMemberState(me));
         if (library) return library;
+      }
+      if (route.startsWith('GET /trainers')) {
+        const me = currentUser(req);
+        if (!me) return problem(401, 'Unauthorized');
+        const state = getMemberState(me);
+        if (!state) return problem(403, 'Connect to a gym first.', 'gyms.no_membership');
+        const res = handleTrainerRoute(route, new URLSearchParams(req.url.split('?')[1] ?? ''), state, me);
+        if (res) return res;
       }
       const detail = /^GET \/gyms\/([^/]+)$/.exec(route);
       if (detail) {

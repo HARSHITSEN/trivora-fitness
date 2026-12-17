@@ -5,6 +5,7 @@
  */
 import type { TransportRequest, TransportResponse } from '@/core/api/types';
 
+import { businessOf, nextAppointment } from './businessState';
 import { todayMockWorkout } from './fitnessData';
 import { json, type MockMember, mockId, problem } from './http';
 
@@ -158,7 +159,10 @@ export function handleMemberRoute(route: string, req: TransportRequest, body: Bo
           return w ? { id: w.id, title: w.title, category: w.category, exerciseCount: w.exercises.length, estimatedMinutes: w.estimatedMinutes, trainerName: 'Rohan Kapoor' } : null;
         })(),
         activity: { weekDays: weekDays(state.visits), monthlyVisits: monthVisits(state.visits, month).length, streakDays: streak(state.visits), activeCaloriesThisWeek: null },
-        upcomingSession: { id: 'ses_1', trainerName: 'Rohan Kapoor', title: 'Deadlift form check', startsAt: new Date(addDays(today(), 1).getTime() + 7 * 3600_000).toISOString(), location: `${user.gyms[0].branchName} · Platform 2` },
+        upcomingSession: (() => {
+          const a = nextAppointment(businessOf(state, user));
+          return a ? { id: a.id, trainerName: a.trainerName, title: a.title, startsAt: a.startsAt, location: a.location } : null;
+        })(),
         achievements: [
           { id: 'ach_1', title: '25 visits', description: 'You’ve checked in 25 times.', earnedAt: addDays(today(), -6).toISOString() },
           { id: 'ach_2', title: 'Consistency', description: 'Trained 3+ times a week for 4 weeks.', earnedAt: addDays(today(), -12).toISOString() },
@@ -167,7 +171,7 @@ export function handleMemberRoute(route: string, req: TransportRequest, body: Bo
           { id: 'ann_1', title: 'New squat racks on the floor', body: 'Two new competition racks are live in the strength zone from Monday.', publishedAt: addDays(today(), -1).toISOString(), pinned: true },
           { id: 'ann_2', title: 'Holiday hours', body: 'The gym opens 8 AM – 2 PM on 25 December.', publishedAt: addDays(today(), -3).toISOString() },
         ],
-        unreadNotifications: 2,
+        unreadNotifications: businessOf(state, user).notifications.filter((n) => !n.readAt).length,
       });
     }
     case 'GET /members/me/membership':

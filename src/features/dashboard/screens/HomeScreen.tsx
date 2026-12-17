@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { Dumbbell } from 'lucide-react-native';
+import { Bell, Dumbbell } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 
 import { EmptyState, ErrorState } from '@/components/feedback';
 import { TabScreen } from '@/components/layouts/TabScreen';
-import { Avatar, Card, Divider, SectionHeader, Text } from '@/components/ui';
+import { Avatar, Card, Divider, IconButton, SectionHeader, Text } from '@/components/ui';
 import { useAuthStore } from '@/core/auth';
 import { useTheme } from '@/core/theme';
 import { MembershipCard } from '@/features/membership/components/MembershipCard';
@@ -24,12 +24,24 @@ export function HomeScreen() {
   const user = useAuthStore((s) => s.user);
   const fullName = user ? `${user.firstName} ${user.lastName}` : 'Member';
   const dashboard = useDashboard();
+  const unread = dashboard.data?.unreadNotifications ?? 0;
 
   const header = (
     <TabScreen
       eyebrow={greetingFor()}
       title={user?.firstName ?? 'Welcome back'}
-      trailing={<Avatar name={fullName} uri={user?.avatarUrl} size={48} />}
+      trailing={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <IconButton
+            icon={Bell}
+            accessibilityLabel={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            badge={unread > 0}
+            onPress={() => router.push('/notifications')}
+            testID="home-notifications"
+          />
+          <Avatar name={fullName} uri={user?.avatarUrl} size={48} />
+        </View>
+      }
       refreshing={dashboard.isRefetching}
       onRefresh={() => dashboard.refetch()}>
       {dashboard.isPending ? (
@@ -64,7 +76,7 @@ export function HomeScreen() {
           {dashboard.data.upcomingSession ? (
             <View>
               <SectionHeader title="Upcoming session" />
-              <UpcomingSessionCard session={dashboard.data.upcomingSession} />
+              <UpcomingSessionCard session={dashboard.data.upcomingSession} onPress={() => router.push('/appointments')} />
             </View>
           ) : null}
 

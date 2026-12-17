@@ -97,3 +97,25 @@ Types live in `src/features/{workouts,exercises,nutrition,progress}/types.ts`.
 - **In-progress workouts are saved on the device** after every change (AsyncStorage key `trivora.workout-draft.v1`), so a crash, phone call or closing the app never loses logged sets. The draft holds only the plan and the reps/weights entered, belongs to one member, expires after 24 hours and is wiped on sign-out. The rest timer stores an end timestamp, so it stays correct when the app is backgrounded.
 - **No invented health data.** Charts only plot measurements the member or a trainer recorded. Calories are only what the member logged. BMI is shown only when both height and weight were measured, without health categories, and with a note that it is a screening number, not a diagnosis.
 - Personal records come from completed sessions on the server.
+
+## Trainers, appointments, payments, notifications and support (Phase 5)
+
+| Method | Path | Body / query | 2xx response |
+| --- | --- | --- | --- |
+| GET | `/trainers` | — | `Trainer[]` for the member's gym (tenant from the token) |
+| GET | `/trainers/{id}` | — | `Trainer` |
+| GET | `/trainers/{id}/availability` | `?date=YYYY-MM-DD` | `Slot[]` (`{ startsAt, available }`) |
+| GET | `/members/me/appointments` | — | `Appointment[]` with server-computed `cancellable` |
+| POST | `/members/me/appointments` | `{ trainerId, startsAt, note }` | `201 Appointment`; `409 appointments.slot_taken` if someone booked it first |
+| POST | `/members/me/appointments/{id}/cancel` | — | `200 Appointment`; `409 appointments.too_late` inside the notice window (12 h) |
+| GET | `/members/me/invoices` | — | `InvoiceSummary[]` newest first |
+| GET | `/members/me/invoices/{id}` | — | `Invoice` with lines, tax and GSTIN |
+| POST | `/members/me/invoices/{id}/payment-sessions` | `{ returnUrl }` | `201 { checkoutUrl, status }`; `409` if already paid |
+| GET | `/members/me/notifications` | — | `AppNotification[]` |
+| POST | `/members/me/notifications/read` | `{ ids? }` (all when omitted) | `{ unread }` |
+| GET | `/members/me/support` | — | `{ gymName, branchName, phone, email, hours, faqs[] }` |
+| GET / POST | `/members/me/support/tickets` | `{ category, subject, message }` | `Ticket[]` / `201 Ticket` |
+
+- **Payments never touch card data.** The server creates a checkout with the provider (e.g. Razorpay or Stripe) for the invoice amount it holds; the app only opens the returned `https` page in an auth session and refetches the invoice when the member returns via `trivora://payments/return`. Payment state comes from the provider's webhook to the API, never from the app. If `checkoutUrl` is `null` and the invoice is still due, the app says online payment isn't set up and points to the front desk. The dev/preview mock has no provider, marks the invoice paid immediately and says "Demo data: no money was charged".
+- **Notification links** are in-app paths. The app follows only an allowlist of routes (`src/features/notifications/links.ts`) and ignores anything else, including external URLs.
+- Push notifications (Expo push tokens, `expo-notifications`) are planned for Phase 6 store builds; the in-app inbox works without them.

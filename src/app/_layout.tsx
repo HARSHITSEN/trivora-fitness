@@ -39,6 +39,11 @@ function RootNavigator() {
         <Stack.Screen name="exercises" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="nutrition" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="measurements" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="trainers" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="appointments" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="payments" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="support" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && needsGymSetup} redirectTo={signedIn ? '(tabs)' : '(onboarding)'}>
         <Stack.Screen name="gym-setup" options={{ animation: 'fade' }} />

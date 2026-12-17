@@ -10,7 +10,7 @@ type Action = { label: string; icon: ComponentType<LucideProps>; href: Href };
 
 const actions: Action[] = [
   { label: 'Check in', icon: ScanQrCode, href: '/check-in' },
-  { label: 'Membership', icon: CreditCard, href: '/membership' },
+  { label: 'My plan', icon: CreditCard, href: '/membership' },
   { label: 'Workouts', icon: Dumbbell, href: '/workout' },
   { label: 'Nutrition', icon: Salad, href: '/nutrition' },
 ];

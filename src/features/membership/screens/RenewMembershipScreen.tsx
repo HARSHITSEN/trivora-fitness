@@ -29,8 +29,9 @@ export function RenewMembershipScreen() {
         <StateView
           icon={ReceiptText}
           title={`Invoice ${result.invoiceNumber}`}
-          message={`${formatMoney(result.amountMinor, result.currency)} is due. Pay at the front desk; your new plan starts when your current one ends.`}
+          message={`${formatMoney(result.amountMinor, result.currency)} is due. Pay online or at the front desk; your new plan starts when your current one ends.`}
         />
+        <Button label="View Invoice" onPress={() => router.replace({ pathname: '/payments/[invoiceId]', params: { invoiceId: result.invoiceId } })} testID="renew-view-invoice" />
         <Button label="Back to Membership" variant="secondary" onPress={() => router.back()} />
       </DetailLayout>
     );

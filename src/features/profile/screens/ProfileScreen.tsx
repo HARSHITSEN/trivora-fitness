@@ -1,4 +1,5 @@
-import { LogOut } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Bell, CalendarClock, CreditCard, LifeBuoy, LogOut, ReceiptText, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -7,6 +8,8 @@ import { Avatar, Button, Card, Divider, SegmentedControl, Text } from '@/compone
 import { useAuthStore } from '@/core/auth';
 import { useTheme } from '@/core/theme';
 import { type ThemePreference, usePreferencesStore } from '@/store/preferencesStore';
+
+import { MenuRow } from '../components/MenuRow';
 
 const themeOptions: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -58,6 +61,20 @@ export function ProfileScreen() {
         <Row label="Mobile" value={user?.phoneNumber ?? 'Not added'} />
         <Divider />
         <Row label="Gym" value={user?.gyms[0]?.gymName ?? 'Not connected yet'} />
+      </Card>
+
+      <Card padding="md" style={{ gap: 0 }}>
+        <MenuRow icon={CreditCard} label="Membership" caption="Plan, renewals and freezes" onPress={() => router.push('/membership')} />
+        <Divider />
+        <MenuRow icon={CalendarClock} label="Sessions" caption="Your trainer appointments" onPress={() => router.push('/appointments')} testID="profile-sessions" />
+        <Divider />
+        <MenuRow icon={Users} label="Trainers" caption="Book a session" onPress={() => router.push('/trainers')} testID="profile-trainers" />
+        <Divider />
+        <MenuRow icon={ReceiptText} label="Payments" caption="Invoices and receipts" onPress={() => router.push('/payments')} testID="profile-payments" />
+        <Divider />
+        <MenuRow icon={Bell} label="Notifications" onPress={() => router.push('/notifications')} />
+        <Divider />
+        <MenuRow icon={LifeBuoy} label="Help & support" caption="Contact your gym, FAQs" onPress={() => router.push('/support')} testID="profile-support" />
       </Card>
 
       <View style={{ gap: spacing.sm }}>
