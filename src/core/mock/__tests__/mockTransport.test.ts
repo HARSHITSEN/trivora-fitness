@@ -41,3 +41,24 @@ describe('mock gym flow (contract smoke test)', () => {
     expect(res.user.gyms).toHaveLength(1);
   });
 });
+
+describe('mock attendance (contract smoke test)', () => {
+  it('checks in once per day and rejects other branches', async () => {
+    await expect(client.post('/members/me/attendance/check-ins', { gymCode: 'trivora://checkin?branch=br_koramangala' })).rejects.toMatchObject({
+      kind: 'forbidden',
+    });
+    // Seeded visits never include today, so the first check-in succeeds.
+    await expect(client.post('/members/me/attendance/check-ins', { gymCode: 'trivora://checkin?branch=br_indiranagar' })).resolves.toMatchObject({
+      visit: { branchName: 'Indiranagar' },
+    });
+    await expect(client.post('/members/me/attendance/check-ins', { gymCode: 'trivora://checkin?branch=br_indiranagar' })).rejects.toMatchObject({
+      kind: 'conflict',
+    });
+  });
+
+  it('issues a short-lived pass token', async () => {
+    const pass = await client.get<{ token: string; expiresAt: string }>('/members/me/attendance/pass');
+    expect(pass.token).toMatch(/^TRVPASS\./);
+    expect(Date.parse(pass.expiresAt) - Date.now()).toBeLessThanOrEqual(60_000);
+  });
+});

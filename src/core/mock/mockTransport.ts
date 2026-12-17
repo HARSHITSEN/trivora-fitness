@@ -9,6 +9,9 @@
  */
 import type { Transport, TransportRequest, TransportResponse } from '@/core/api/types';
 
+import { json, mockId, problem } from './http';
+import { handleMemberRoute } from './memberRoutes';
+
 export const MOCK_OTP_CODE = '246810';
 export const MOCK_DEMO_ACCOUNT = { email: 'demo@trivora.fit', password: 'Trivora@2026' };
 
@@ -85,17 +88,7 @@ const resetTokens = new Map<string, string>();
 const refreshTokens = new Map<string, string>();
 const accessTokens = new Map<string, string>();
 
-let counter = 0;
-const id = (prefix: string) => `${prefix}_${Date.now().toString(36)}${(counter++).toString(36)}`;
-
-function json(status: number, body?: unknown): TransportResponse {
-  const text = body === undefined ? '' : JSON.stringify(body);
-  return { status, headers: { get: () => 'application/json' }, text: async () => text };
-}
-
-function problem(status: number, detail: string, code?: string, errors?: Record<string, string[]>) {
-  return json(status, { status, title: detail, detail, code, errors, traceId: id('trace') });
-}
+const id = mockId;
 
 function maskPhone(phone: string) {
   return `${phone.slice(0, 3)} ••••• ••${phone.slice(-3)}`;
@@ -289,6 +282,8 @@ function handle(req: TransportRequest): TransportResponse {
       return json(202, { status: 'pendingApproval', user: publicUser(me) });
     }
     default: {
+      const member = handleMemberRoute(route, req, body, currentUser(req));
+      if (member) return member;
       const detail = /^GET \/gyms\/([^/]+)$/.exec(route);
       if (detail) {
         if (!currentUser(req)) return problem(401, 'Unauthorized');

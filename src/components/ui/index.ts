@@ -13,3 +13,6 @@ export { SegmentedControl } from './SegmentedControl';
 export { Skeleton } from './Skeleton';
 export { Text, type TextProps } from './Text';
 export { TextField } from './TextField';
+export { QrCode } from './QrCode';
+export { SectionHeader } from './SectionHeader';
+export { StatTile } from './StatTile';
