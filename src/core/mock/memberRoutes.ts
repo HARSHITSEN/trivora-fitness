@@ -5,6 +5,7 @@
  */
 import type { TransportRequest, TransportResponse } from '@/core/api/types';
 
+import { todayMockWorkout } from './fitnessData';
 import { json, type MockMember, mockId, problem } from './http';
 
 const DAY = 86_400_000;
@@ -69,7 +70,7 @@ export function getMemberState(user: MockMember): MemberState | null {
   for (let i = 60; i >= 1; i--) {
     const d = addDays(today(), -i);
     const dow = d.getDay();
-    if ([1, 3, 5, 6].includes(dow) && !(i % 11 === 0)) {
+    if ([1, 2, 4, 6].includes(dow) && !(i % 11 === 0)) {
       const inAt = new Date(d.getTime() + (6 * 60 + ((i * 7) % 50)) * 60_000);
       visits.push({ id: mockId('vis'), checkedInAt: inAt.toISOString(), checkedOutAt: new Date(inAt.getTime() + 70 * 60_000).toISOString(), branchName: gym.branchName });
     }
@@ -152,7 +153,10 @@ export function handleMemberRoute(route: string, req: TransportRequest, body: Bo
       const month = isoDate(today()).slice(0, 7);
       return json(200, {
         membership: state.membership,
-        todayWorkout: { id: 'wo_upper', title: 'Upper Body Strength', category: 'Strength', exerciseCount: 6, estimatedMinutes: 50, trainerName: 'Rohan Kapoor' },
+        todayWorkout: (() => {
+          const w = todayMockWorkout();
+          return w ? { id: w.id, title: w.title, category: w.category, exerciseCount: w.exercises.length, estimatedMinutes: w.estimatedMinutes, trainerName: 'Rohan Kapoor' } : null;
+        })(),
         activity: { weekDays: weekDays(state.visits), monthlyVisits: monthVisits(state.visits, month).length, streakDays: streak(state.visits), activeCaloriesThisWeek: null },
         upcomingSession: { id: 'ses_1', trainerName: 'Rohan Kapoor', title: 'Deadlift form check', startsAt: new Date(addDays(today(), 1).getTime() + 7 * 3600_000).toISOString(), location: `${user.gyms[0].branchName} · Platform 2` },
         achievements: [

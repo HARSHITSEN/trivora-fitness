@@ -1,5 +1,5 @@
 import { type Href, router } from 'expo-router';
-import { CreditCard, Dumbbell, type LucideProps, ScanQrCode } from 'lucide-react-native';
+import { CreditCard, Dumbbell, type LucideProps, Salad, ScanQrCode } from 'lucide-react-native';
 import { type ComponentType } from 'react';
 import { View } from 'react-native';
 
@@ -12,6 +12,7 @@ const actions: Action[] = [
   { label: 'Check in', icon: ScanQrCode, href: '/check-in' },
   { label: 'Membership', icon: CreditCard, href: '/membership' },
   { label: 'Workouts', icon: Dumbbell, href: '/workout' },
+  { label: 'Nutrition', icon: Salad, href: '/nutrition' },
 ];
 
 export function QuickActions() {

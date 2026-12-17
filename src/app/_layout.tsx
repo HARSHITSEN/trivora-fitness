@@ -34,6 +34,11 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="membership" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="check-in-scan" options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="workouts" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="workout-player" options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="exercises" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="nutrition" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="measurements" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && needsGymSetup} redirectTo={signedIn ? '(tabs)' : '(onboarding)'}>
         <Stack.Screen name="gym-setup" options={{ animation: 'fade' }} />

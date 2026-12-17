@@ -62,3 +62,54 @@ describe('mock attendance (contract smoke test)', () => {
     expect(Date.parse(pass.expiresAt) - Date.now()).toBeLessThanOrEqual(60_000);
   });
 });
+
+describe('mock fitness (contract smoke test)', () => {
+  it('serves a plan whose workouts have exercises', async () => {
+    const { plan } = await client.get<{ plan: { workouts: { id: string }[] } | null }>('/members/me/workout-plan');
+    expect(plan?.workouts.length).toBeGreaterThan(0);
+    const detail = await client.get<{ exercises: { sets: unknown[] }[] }>(`/members/me/workouts/${plan!.workouts[0].id}`);
+    expect(detail.exercises.length).toBeGreaterThan(0);
+  });
+
+  it('records a workout session idempotently', async () => {
+    const body = {
+      clientSessionId: 'cs_test_1',
+      workoutId: 'wo_upper',
+      startedAt: new Date(Date.now() - 45 * 60_000).toISOString(),
+      completedAt: new Date().toISOString(),
+      sets: [{ exerciseId: 'ex_bench', setIndex: 0, reps: 8, weightKg: 50 }],
+    };
+    const first = await client.post<{ id: string; volumeKg: number; durationMinutes: number }>('/members/me/workout-sessions', body);
+    expect(first.volumeKg).toBe(400);
+    expect(first.durationMinutes).toBe(45);
+    const retry = await client.post<{ id: string }>('/members/me/workout-sessions', body);
+    expect(retry.id).toBe(first.id);
+    await expect(client.post('/members/me/workout-sessions', { ...body, clientSessionId: 'cs_test_2', sets: [] })).rejects.toMatchObject({ kind: 'validation' });
+  });
+
+  it('filters the exercise library', async () => {
+    const legs = await client.get<{ muscleGroup: string }[]>('/exercises?muscleGroup=legs');
+    expect(legs.length).toBeGreaterThan(0);
+    expect(legs.every((e) => e.muscleGroup === 'legs')).toBe(true);
+    const search = await client.get<{ name: string }[]>('/exercises?search=bench');
+    expect(search.map((e) => e.name)).toContain('Barbell Bench Press');
+  });
+
+  it('adds and deletes nutrition entries', async () => {
+    const date = '2026-12-01';
+    const entry = await client.post<{ id: string }>('/members/me/nutrition/entries', { date, mealType: 'lunch', name: 'Dal rice', calories: 600, proteinG: 20, carbsG: 90, fatG: 12 });
+    let day = await client.get<{ entries: { id: string }[] }>(`/members/me/nutrition/days/${date}`);
+    expect(day.entries.map((e) => e.id)).toContain(entry.id);
+    await client.delete(`/members/me/nutrition/entries/${entry.id}`);
+    day = await client.get<{ entries: { id: string }[] }>(`/members/me/nutrition/days/${date}`);
+    expect(day.entries).toHaveLength(0);
+  });
+
+  it('validates measurements and returns them in the overview', async () => {
+    await expect(client.post('/members/me/progress/measurements', { recordedOn: '2026-12-01', weightKg: 5 })).rejects.toMatchObject({ kind: 'validation' });
+    await client.post('/members/me/progress/measurements', { recordedOn: '2026-12-01', weightKg: 78.4, bodyFatPct: null, waistCm: null, heightCm: null });
+    const overview = await client.get<{ measurements: { weightKg: number; recordedBy: string }[]; weeklyWorkouts: unknown[] }>('/members/me/progress');
+    expect(overview.measurements.some((m) => m.weightKg === 78.4 && m.recordedBy === 'member')).toBe(true);
+    expect(overview.weeklyWorkouts).toHaveLength(8);
+  });
+});

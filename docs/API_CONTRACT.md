@@ -73,3 +73,27 @@ Types live in `src/features/{dashboard,membership,attendance}/types.ts`.
 
 - **Check-in is never approved on the device.** The app only forwards the scanned gym code; the server checks the code, branch, membership status and duplicates. The member's own QR pass token must be validated by the gym's scanner against the API, and must expire quickly so screenshots can't be reused.
 - `activeCaloriesThisWeek` must be `null` unless it comes from a real source (tracker or logged data). The app never estimates it.
+
+## Workouts, exercise library, nutrition and progress (Phase 4)
+
+All `/members/me/*` routes are scoped to the authenticated member. The exercise library belongs to the member's gym; the server resolves the tenant from the access token, never from a client parameter.
+
+| Method | Path | Body / query | 2xx response |
+| --- | --- | --- | --- |
+| GET | `/members/me/workout-plan` | — | `{ plan: WorkoutPlan \| null }` (`null` when no trainer has assigned one) |
+| GET | `/members/me/workouts/{id}` | — | `WorkoutDetail` with exercises and planned sets (`weightKg: null` = bodyweight) |
+| GET | `/members/me/workout-sessions` | `?limit=` (max 50) | `WorkoutSession[]`, newest first |
+| POST | `/members/me/workout-sessions` | `{ clientSessionId, workoutId, startedAt, completedAt, sets[] }` | `201 WorkoutSession`; **idempotent on `clientSessionId`** (a retry returns the original with `200`); `400` when `sets` is empty or invalid; `404` unknown workout |
+| GET | `/exercises` | `?search=&muscleGroup=` | `ExerciseSummary[]` |
+| GET | `/exercises/{id}` | — | `Exercise` (instructions, tips, primary muscles, optional `thumbnailUrl`) |
+| GET | `/members/me/nutrition/days/{YYYY-MM-DD}` | — | `{ date, targets \| null, targetsSetBy, entries[] }` |
+| POST | `/members/me/nutrition/entries` | `{ date, mealType, name, calories, proteinG, carbsG, fatG }` | `201 MealEntry`; `400` with field errors |
+| DELETE | `/members/me/nutrition/entries/{id}` | — | `204`; `404` if already removed |
+| GET | `/members/me/progress` | — | `{ heightCm, measurements[] (oldest first), weeklyWorkouts[8], personalRecords[], workoutsCompleted }` |
+| POST | `/members/me/progress/measurements` | `{ recordedOn, weightKg, bodyFatPct?, waistCm?, heightCm? }` | `201 Measurement` (`recordedBy: "member"`); one per day, a second replaces the first |
+
+Types live in `src/features/{workouts,exercises,nutrition,progress}/types.ts`.
+
+- **In-progress workouts are saved on the device** after every change (AsyncStorage key `trivora.workout-draft.v1`), so a crash, phone call or closing the app never loses logged sets. The draft holds only the plan and the reps/weights entered, belongs to one member, expires after 24 hours and is wiped on sign-out. The rest timer stores an end timestamp, so it stays correct when the app is backgrounded.
+- **No invented health data.** Charts only plot measurements the member or a trainer recorded. Calories are only what the member logged. BMI is shown only when both height and weight were measured, without health categories, and with a note that it is a screening number, not a diagnosis.
+- Personal records come from completed sessions on the server.

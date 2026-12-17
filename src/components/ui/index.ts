@@ -16,3 +16,5 @@ export { TextField } from './TextField';
 export { QrCode } from './QrCode';
 export { SectionHeader } from './SectionHeader';
 export { StatTile } from './StatTile';
+export { ConfirmSheet, type ConfirmAction } from './ConfirmSheet';
+export { Stepper } from './Stepper';

@@ -7,7 +7,7 @@ import { useTheme } from '@/core/theme';
 
 import type { TodayWorkout } from '../types';
 
-export function TodayWorkoutCard({ workout }: { workout: TodayWorkout }) {
+export function TodayWorkoutCard({ workout, actionLabel = 'Start Workout' }: { workout: TodayWorkout; actionLabel?: string }) {
   const { colors, spacing } = useTheme();
   const meta = [
     { icon: Dumbbell, text: `${workout.exerciseCount} exercises` },
@@ -34,10 +34,10 @@ export function TodayWorkoutCard({ workout }: { workout: TodayWorkout }) {
         ))}
       </View>
       <Button
-        label="View Workout"
+        label={actionLabel}
         trailingIcon={ArrowRight}
         size="md"
-        onPress={() => router.push('/workout')}
+        onPress={() => router.push({ pathname: '/workouts/[workoutId]', params: { workoutId: workout.id } })}
         testID="home-start-workout"
       />
     </Card>
